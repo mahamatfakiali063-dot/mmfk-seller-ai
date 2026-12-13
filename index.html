@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b1c">
+<title>MMFK SELLER AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100b1c;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#1c1230;border-bottom:1px solid #a477ff}
+h1{color:#d9b45b;margin:0;font-size:24px}
+header p{color:#bbb;font-size:13px}
+nav{display:flex;overflow:auto;gap:8px;padding:12px;background:#171023}
+nav button{white-space:nowrap}
+button{background:#8246e8;color:white;border:0;border-radius:9px;padding:12px;cursor:pointer}
+button:active{opacity:.7}
+main{padding:15px;max-width:750px;margin:auto}
+section{display:none}
+section.active{display:block}
+.card{background:#211832;border:1px solid #49316a;border-radius:14px;padding:16px;margin:13px 0}
+h2{color:#e5c36b}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#130e20;color:white;border:1px solid #60418a;border-radius:8px}
+textarea{min-height:90px}
+.result{background:#130e20;padding:14px;border-radius:9px;white-space:pre-wrap;margin-top:10px}
+small{color:#bbb}
+.stat{color:#e5c36b;font-size:24px;font-weight:bold}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ MMFK SELLER AI</h1>
+<p>Ton assistant intelligent pour développer ton commerce.</p>
+</header>
+<nav>
+<button onclick="show('home')">Accueil</button>
+<button onclick="show('ads')">Publicités</button>
+<button onclick="show('orders')">Commandes</button>
+<button onclick="show('profit')">Bénéfices</button>
+<button onclick="show('reply')">Réponses clients</button>
+</nav>
+<main>
+<section id="home" class="active">
+<div class="card">
+<h2>Bienvenue sur MMFK SELLER AI 👋</h2>
+<p>Gère ton commerce directement depuis ton téléphone.</p>
+</div>
+<div class="card">
+<h2>📊 Tableau de bord</h2>
+<p>Commandes enregistrées</p>
+<div class="stat" id="totalOrders">0</div>
+<p>Chiffre d'affaires enregistré</p>
+<div class="stat" id="totalSales">0 FCFA</div>
+</div>
+<div class="card">
+<h2>🚀 Tes outils</h2>
+<p>Crée des publicités, organise tes commandes et calcule tes bénéfices.</p>
+</div>
+</section>
+
+<section id="ads">
+<div class="card">
+<h2>🪄 Générateur de publicités</h2>
+<input id="product" placeholder="Nom du produit">
+<input id="price" placeholder="Prix (ex: 5000 FCFA)">
+<input id="benefit" placeholder="Avantage du produit">
+<select id="network">
+<option>WhatsApp</option><option>Facebook</option><option>TikTok</option><option>Instagram</option>
+</select>
+<button onclick="generateAd()">Créer ma publicité</button>
+<div id="adResult" class="result">Ta publicité apparaîtra ici.</div>
+<button onclick="copyText('adResult')">Copier le texte</button>
+</div>
+</section>
+
+<section id="orders">
+<div class="card">
+<h2>📦 Ajouter une commande</h2>
+<input id="client" placeholder="Nom du client">
+<input id="item" placeholder="Produit commandé">
+<input id="amount" type="number" placeholder="Montant en FCFA">
+<button onclick="addOrder()">Enregistrer la commande</button>
+</div>
+<div class="card">
+<h2>Mes commandes</h2>
+<div id="orderList">Aucune commande.</div>
+</div>
+</section>
+
+<section id="profit">
+<div class="card">
+<h2>💰 Calculateur de bénéfices</h2>
+<input id="sale" type="number" placeholder="Prix de vente (FCFA)">
+<input id="cost" type="number" placeholder="Coût du produit (FCFA)">
+<input id="expense" type="number" placeholder="Autres dépenses (FCFA)">
+<button onclick="calculate()">Calculer</button>
+<div id="profitResult" class="result">Ton bénéfice apparaîtra ici.</div>
+</div>
+</section>
+
+<section id="reply">
+<div class="card">
+<h2>💬 Assistant de réponses clients</h2>
+<select id="scenario">
+<option value="price">Un client demande le prix</option>
+<option value="delivery">Un client demande la livraison</option>
+<option value="think">Le client veut réfléchir</option>
+<option value="discount">Le client demande une réduction</option>
+<option value="order">Le client veut commander</option>
+</select>
+<input id="replyProduct" placeholder="Nom du produit">
+<button onclick="makeReply()">Préparer une réponse</button>
+<div id="replyResult" class="result">Ta réponse apparaîtra ici.</div>
+<button onclick="copyText('replyResult')">Copier la réponse</button>
+</div>
+</section>
+</main>
+<footer>MMFK AI Services · MMFK SELLER AI © 2026</footer>
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+function generateAd(){
+let p=product.value.trim(),v=price.value.trim(),b=benefit.value.trim(),n=network.value;
+if(!p||!v||!b){alert("Remplis tous les champs.");return}
+adResult.textContent="🔥 NOUVEAUTÉ ! 🔥\n\nDécouvrez "+p+" !\n\n"+b+".\n\nPrix : "+v+"\n\n📩 Contactez-nous maintenant pour commander !\n\n#Vente #Business #"+n;
+}
+let orders=JSON.parse(localStorage.getItem("mmfkOrders")||"[]");
+function saveOrders(){
+localStorage.setItem("mmfkOrders",JSON.stringify(orders));
+renderOrders();
+}
+function addOrder(){
+let c=client.value.trim(),i=item.value.trim(),a=Number(amount.value);
+if(!c||!i||a<=0){alert("Vérifie les informations.");return}
+orders.push({c,i,a});
+saveOrders();
+client.value="";item.value="";amount.value="";
+}
+function renderOrders(){
+orderList.innerHTML="";
+if(!orders.length)orderList.textContent="Aucune commande.";
+orders.forEach((o,index)=>{
+let d=document.createElement("div");
+d.className="result";
+d.textContent=o.c+" · "+o.i+" · "+o.a+" FCFA ";
+let btn=document.createElement("button");
+btn.textContent="Supprimer";
+btn.onclick=()=>{orders.splice(index,1);saveOrders()};
+d.appendChild(btn);orderList.appendChild(d);
+});
+totalOrders.textContent=orders.length;
+totalSales.textContent=orders.reduce((s,o)=>s+o.a,0).toLocaleString("fr-FR")+" FCFA";
+}
+function calculate(){
+let s=Number(sale.value),c=Number(cost.value),e=Number(expense.value||0);
+if(s<=0||c<0||e<0){alert("Entre des montants valides.");return}
+let p=s-c-e;
+profitResult.textContent="Bénéfice : "+p.toLocaleString("fr-FR")+" FCFA\nMarge : "+(p/s*100).toFixed(1)+" %";
+}
+function makeReply(){
+let p=replyProduct.value.trim()||"notre produit";
+let messages={
+price:"Bonjour 😊 ! Merci pour votre intérêt. Le prix de "+p+" est à votre disposition. Souhaitez-vous passer commande ?",
+delivery:"Bonjour ! 😊 Oui, contactez-nous pour vérifier les possibilités et les frais de livraison dans votre zone.",
+think:"Pas de souci 😊 ! Prenez votre temps. Je reste disponible si vous avez des questions.",
+discount:"Merci pour votre intérêt ! 😊 Nous proposons déjà notre meilleur prix. Voyons ensemble ce qui est possible.",
+order:"Super ! 🎉 Pour confirmer votre commande, envoyez-nous votre nom, votre numéro et votre adresse."
+};
+replyResult.textContent=messages[scenario.value];
+}
+function copyText(id){
+let t=document.getElementById(id).textContent;
+navigator.clipboard.writeText(t).then(()=>alert("Texte copié !")).catch(()=>alert("Copie non disponible."));
+}
+renderOrders();
+</script>
+</body>
+  </html>
+  
