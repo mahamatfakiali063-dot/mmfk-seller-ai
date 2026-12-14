@@ -198,20 +198,38 @@ orders.push({c,i,a});
 saveOrders();
 client.value="";item.value="";amount.value="";
 }
+
 function renderOrders(){
 orderList.innerHTML="";
-if(!orders.length)orderList.textContent="Aucune commande.";
+
+if(!orders.length){
+orderList.textContent="Aucune commande.";
+}
+
 orders.forEach((o,index)=>{
 let d=document.createElement("div");
 d.className="result";
 d.textContent=o.c+" · "+o.i+" · "+o.a+" FCFA ";
+
 let btn=document.createElement("button");
 btn.textContent="Supprimer";
-btn.onclick=()=>{orders.splice(index,1);saveOrders()};
-d.appendChild(btn);orderList.appendChild(d);
+btn.onclick=()=>{
+orders.splice(index,1);
+saveOrders();
+};
+
+d.appendChild(btn);
+orderList.appendChild(d);
 });
+
 totalOrders.textContent=orders.length;
+
 totalSales.textContent=orders.reduce((s,o)=>s+o.a,0).toLocaleString("fr-FR")+" FCFA";
+
+totalClients.textContent=new Set(
+orders.map(o=>o.c.trim().toLowerCase())
+).size;
+}
 }
 function calculate(){
 let s=Number(sale.value),c=Number(cost.value),e=Number(expense.value||0);
