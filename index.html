@@ -230,7 +230,7 @@ totalClients.textContent=new Set(
 orders.map(o=>o.c.trim().toLowerCase())
 ).size;
 }
-}
+
 function calculate(){
 let s=Number(sale.value),c=Number(cost.value),e=Number(expense.value||0);
 if(s<=0||c<0||e<0){alert("Entre des montants valides.");return}
