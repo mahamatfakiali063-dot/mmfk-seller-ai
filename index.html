@@ -147,7 +147,24 @@ TikTok:"#TikTok #Tendance #PourToi",
 Instagram:"#Instagram #Mode #Shopping"
 };
 
-let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
+
+let avantages={
+chaussures:"Élégantes, confortables et résistantes",
+telephone:"Performant, moderne et pratique",
+téléphone:"Performant, moderne et pratique",
+vetement:"Tendance, confortable et stylé",
+vêtement:"Tendance, confortable et stylé",
+sac:"Pratique, spacieux et élégant",
+montre:"Élégante et idéale pour votre quotidien",
+parfum:"Un parfum agréable pour vous démarquer",
+};
+
+let nom=p.toLowerCase();
+let avantageAuto=Object.keys(avantages).find(k=>nom.includes(k));
+if(avantageAuto && (!b || b.toLowerCase()==="portable")){
+b=avantages[avantageAuto];
+}
+  let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
 "✨ Découvrez "+p+" !\n\n"+
 "💎 "+b+".\n\n"+
 "💰 Prix : "+prixFormate+"\n\n"+
