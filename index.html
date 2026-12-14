@@ -172,6 +172,12 @@ hashtags[n];
 document.getElementById("adResult").textContent=texte;
 }
 }  
+  let orders = JSON.parse(localStorage.getItem("mmfk_orders") || "[]");
+
+function saveOrders(){
+localStorage.setItem("mmfk_orders", JSON.stringify(orders));
+renderOrders();
+}
 function addOrder(){
 let c=client.value.trim(),i=item.value.trim(),a=Number(amount.value);
 if(!c||!i||a<=0){alert("Vérifie les informations.");return}
