@@ -123,16 +123,40 @@ function show(id){
 document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 }
+
 function generateAd(){
-let p=product.value.trim(),v=price.value.trim(),b=benefit.value.trim(),n=network.value;
-if(!p||!v||!b){alert("Remplis tous les champs.");return}
-adResult.textContent="🔥 NOUVEAUTÉ ! 🔥\n\nDécouvrez "+p+" !\n\n"+b+".\n\nPrix : "+v+"\n\n📩 Contactez-nous maintenant pour commander !\n\n#Vente #Business #"+n;
+let p=document.getElementById("product").value.trim();
+let v=document.getElementById("price").value.trim();
+let b=document.getElementById("benefit").value.trim();
+let n=document.getElementById("network").value;
+
+if(!p||!v||!b){
+alert("Remplis tous les champs.");
+return;
 }
-let orders=JSON.parse(localStorage.getItem("mmfkOrders")||"[]");
-function saveOrders(){
-localStorage.setItem("mmfkOrders",JSON.stringify(orders));
-renderOrders();
+
+let prix=Number(v.replace(/[^\d]/g,""));
+let prixFormate=prix>0
+?prix.toLocaleString("fr-FR")+" FCFA"
+:v;
+
+let hashtags={
+WhatsApp:"#WhatsApp #Vente #Promotion",
+Facebook:"#Facebook #Business #Shopping",
+TikTok:"#TikTok #Tendance #PourToi",
+Instagram:"#Instagram #Mode #Shopping"
+};
+
+let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
+"✨ Découvrez "+p+" !\n\n"+
+"💎 "+b+".\n\n"+
+"💰 Prix : "+prixFormate+"\n\n"+
+"📩 Intéressé(e) ? Contactez-nous dès maintenant pour commander !\n\n"+
+hashtags[n];
+
+document.getElementById("adResult").textContent=texte;
 }
+  
 function addOrder(){
 let c=client.value.trim(),i=item.value.trim(),a=Number(amount.value);
 if(!c||!i||a<=0){alert("Vérifie les informations.");return}
