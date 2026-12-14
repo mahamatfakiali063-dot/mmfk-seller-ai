@@ -161,9 +161,7 @@ parfum:"Un parfum agréable pour vous démarquer",
 
 let nom=p.toLowerCase();
 let avantageAuto=Object.keys(avantages).find(k=>nom.includes(k));
-if(avantageAuto && (!b || b.toLowerCase()==="portable")){
-b=avantages[avantageAuto];
-}
+if(avantageAuto && (!b || ["portable","confortable","confortable."].includes(b.toLowerCase()))){
   let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
 "✨ Découvrez "+p+" !\n\n"+
 "💎 "+b+".\n\n"+
