@@ -437,4 +437,43 @@ renderOrders();
 </script>
 </body>
   </html>
-  
+ function saveShop(){
+  const shop = {
+    name: document.getElementById("shopName").value.trim(),
+    owner: document.getElementById("shopOwner").value.trim(),
+    whatsapp: document.getElementById("shopWhatsApp").value.trim(),
+    description: document.getElementById("shopDescription").value.trim()
+  };
+
+  if(!shop.name || !shop.whatsapp){
+    alert("Ajoute le nom de ta boutique et ton numéro WhatsApp.");
+    return;
+  }
+
+  localStorage.setItem("mmfk_shop", JSON.stringify(shop));
+
+  document.getElementById("shopResult").textContent =
+    "🏪 " + shop.name +
+    "\n👤 " + shop.owner +
+    "\n📱 " + shop.whatsapp +
+    "\n\n" + shop.description +
+    "\n\n✅ Boutique enregistrée sur cet appareil !";
+
+  alert("Boutique enregistrée !");
+}
+
+function loadShop(){
+  const shop = JSON.parse(localStorage.getItem("mmfk_shop") || "null");
+  if(!shop) return;
+
+  document.getElementById("shopName").value = shop.name || "";
+  document.getElementById("shopOwner").value = shop.owner || "";
+  document.getElementById("shopWhatsApp").value = shop.whatsapp || "";
+  document.getElementById("shopDescription").value = shop.description || "";
+
+  document.getElementById("shopResult").textContent =
+    "🏪 " + shop.name + "\n👤 " + shop.owner +
+    "\n📱 " + shop.whatsapp + "\n\n" + shop.description;
+}
+
+loadShop(); 
