@@ -137,54 +137,40 @@ document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'
 document.getElementById(id).classList.add('active');
 }
 
+
 function generateAd(){
-let p=document.getElementById("product").value.trim();
-let v=document.getElementById("price").value.trim();
-let b=document.getElementById("benefit").value.trim();
-let n=document.getElementById("network").value;
+  let p=document.getElementById("product").value.trim();
+  let v=document.getElementById("price").value.trim();
+  let b=document.getElementById("benefit").value.trim();
+  let n=document.getElementById("network").value;
 
-if(!p||!v||!b){
-alert("Remplis tous les champs.");
-return;
-}
+  if(!p||!v||!b){
+    alert("Remplis tous les champs.");
+    return;
+  }
 
-let prix=Number(v.replace(/[^\d]/g,""));
-let prixFormate=prix>0
-?prix.toLocaleString("fr-FR")+" FCFA"
-:v;
+  let prix=Number(v.replace(/[^\d]/g,""));
+  let prixFormate=prix>0
+    ?prix.toLocaleString("fr-FR")+" FCFA"
+    :v;
 
-let hashtags={
-WhatsApp:"#WhatsApp #Vente #Promotion",
-Facebook:"#Facebook #Business #Shopping",
-TikTok:"#TikTok #Tendance #PourToi",
-Instagram:"#Instagram #Mode #Shopping"
-};
+  let hashtags={
+    WhatsApp:"#WhatsApp #Vente #Promotion",
+    Facebook:"#Facebook #Business #Shopping",
+    TikTok:"#TikTok #Tendance #PourToi",
+    Instagram:"#Instagram #Mode #Shopping"
+  };
 
-
-let avantages={
-chaussures:"Élégantes, confortables et résistantes",
-telephone:"Performant, moderne et pratique",
-téléphone:"Performant, moderne et pratique",
-vetement:"Tendance, confortable et stylé",
-vêtement:"Tendance, confortable et stylé",
-sac:"Pratique, spacieux et élégant",
-montre:"Élégante et idéale pour votre quotidien",
-parfum:"Un parfum agréable pour vous démarquer",
-};
-
-let nom=p.toLowerCase();
-let avantageAuto=Object.keys(avantages).find(k=>nom.includes(k));
-if(avantageAuto && (!b || ["portable","confortable","confortable."].includes(b.toLowerCase()))){
   let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
-"✨ Découvrez "+p+" !\n\n"+
-"💎 "+b+".\n\n"+
-"💰 Prix : "+prixFormate+"\n\n"+
-"📩 Intéressé(e) ? Contactez-nous dès maintenant pour commander !\n\n"+
-hashtags[n];
+    "✨ Découvrez "+p+" !\n\n"+
+    "💎 "+b+".\n\n"+
+    "💰 Prix : "+prixFormate+"\n\n"+
+    "📩 Intéressé(e) ? Contactez-nous dès maintenant pour commander !\n\n"+
+    (hashtags[n] || "#Vente #Business");
 
-document.getElementById("adResult").textContent=texte;
+  document.getElementById("adResult").textContent=texte;
 }
-}  
+  
   let orders = JSON.parse(localStorage.getItem("mmfk_orders") || "[]");
 
 function saveOrders(){
