@@ -194,6 +194,7 @@ function generateAd(){
   document.getElementById("adResult").textContent=texte;
 }
  
+
 async function makePoster(){
   const file=document.getElementById("posterImage").files[0];
   const name=document.getElementById("posterName").value.trim();
@@ -210,6 +211,13 @@ async function makePoster(){
     return;
   }
 
+  const montant=Number(price.replace(/[^\d]/g,""));
+  if(!montant){
+    alert("Entre un prix valide.");
+    return;
+  }
+
+  const prixFormate=montant.toLocaleString("fr-FR")+" FCFA";
   const canvas=document.getElementById("posterCanvas");
   const ctx=canvas.getContext("2d");
   const img=new Image();
@@ -222,14 +230,21 @@ async function makePoster(){
     ctx.fillStyle=bg;
     ctx.fillRect(0,0,1080,1080);
 
+    ctx.textAlign="center";
     ctx.fillStyle="#e5c36b";
     ctx.font="bold 48px Arial";
-    ctx.textAlign="center";
     ctx.fillText("MMFK SELLER AI",540,75);
 
     ctx.fillStyle="#ffffff";
-    ctx.font="bold 58px Arial";
-    ctx.fillText(name.slice(0,28),540,155);
+    ctx.font="bold 54px Arial";
+
+    let titre=name;
+    while(ctx.measureText(titre).width>920 && titre.length>5){
+      titre=titre.slice(0,-1);
+    }
+    if(titre!==name) titre=titre.slice(0,-3)+"...";
+
+    ctx.fillText(titre,540,155);
 
     const x=80,y=200,w=920,h=530;
     const scale=Math.max(w/img.width,h/img.height);
@@ -246,18 +261,41 @@ async function makePoster(){
 
     ctx.fillStyle="#e5c36b";
     ctx.font="bold 76px Arial";
-    ctx.fillText(price.slice(0,25),540,830);
+    ctx.fillText(prixFormate,540,830);
 
     ctx.fillStyle="#ffffff";
-    ctx.font="34px Arial";
-    ctx.fillText(benefit.slice(0,45),540,900);
+    ctx.font="32px Arial";
+
+    const mots=benefit.split(/\s+/);
+    let ligne="";
+    let lignes=[];
+
+    mots.forEach(mot=>{
+      const test=ligne ? ligne+" "+mot : mot;
+      if(ctx.measureText(test).width>900 && ligne){
+        lignes.push(ligne);
+        ligne=mot;
+      }else{
+        ligne=test;
+      }
+    });
+    if(ligne) lignes.push(ligne);
+
+    if(lignes.length>3){
+      lignes=lignes.slice(0,3);
+      lignes[2]=lignes[2].slice(0,45)+"...";
+    }
+
+    lignes.forEach((texte,i)=>{
+      ctx.fillText(texte,540,885+i*42);
+    });
 
     ctx.fillStyle="#e5c36b";
     ctx.font="bold 30px Arial";
-    ctx.fillText("CONTACTEZ-NOUS POUR COMMANDER",540,1000);
+    ctx.fillText("CONTACTEZ-NOUS POUR COMMANDER",540,1030);
 
     URL.revokeObjectURL(imageURL);
-    alert("Ton affiche est prête ! 🎉");
+    alert("Ton affiche professionnelle est prête ! 🎉");
   };
 
   img.onerror=()=>{
@@ -267,6 +305,8 @@ async function makePoster(){
 
   img.src=imageURL;
 }
+  
+
 
 function downloadPoster(){
   const canvas=document.getElementById("posterCanvas");
