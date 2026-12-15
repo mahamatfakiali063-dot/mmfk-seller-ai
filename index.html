@@ -73,6 +73,28 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </section>
   
 
+<section id="poster">
+<div class="card">
+<h2>🎨 Créateur d'affiches publicitaires</h2>
+
+<p>Choisis une photo de ton produit :</p>
+<input type="file" id="posterImage" accept="image/*">
+
+<input id="posterName" placeholder="Nom du produit">
+<input id="posterPrice" placeholder="Prix (ex: 5000 FCFA)">
+<textarea id="posterBenefit" placeholder="Avantage du produit"></textarea>
+
+<button onclick="makePoster()">✨ Créer mon affiche</button>
+
+<div class="result">
+<canvas id="posterCanvas" width="1080" height="1080" style="width:100%;height:auto;display:block;border-radius:10px;"></canvas>
+</div>
+
+<button onclick="downloadPoster()">📥 Télécharger l'affiche</button>
+<button onclick="sharePoster()">📤 Partager l'affiche</button>
+</div>
+</section>
+  
 <section id="ads">
 <div class="card">
 <h2>🪄 Générateur de publicités</h2>
