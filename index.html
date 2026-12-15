@@ -193,7 +193,120 @@ function generateAd(){
 
   document.getElementById("adResult").textContent=texte;
 }
-  
+ 
+async function makePoster(){
+  const file=document.getElementById("posterImage").files[0];
+  const name=document.getElementById("posterName").value.trim();
+  const price=document.getElementById("posterPrice").value.trim();
+  const benefit=document.getElementById("posterBenefit").value.trim();
+
+  if(!file||!name||!price||!benefit){
+    alert("Ajoute une photo et remplis tous les champs.");
+    return;
+  }
+
+  if(!file.type.startsWith("image/")){
+    alert("Choisis une image valide.");
+    return;
+  }
+
+  const canvas=document.getElementById("posterCanvas");
+  const ctx=canvas.getContext("2d");
+  const img=new Image();
+  const imageURL=URL.createObjectURL(file);
+
+  img.onload=()=>{
+    const bg=ctx.createLinearGradient(0,0,1080,1080);
+    bg.addColorStop(0,"#100b1c");
+    bg.addColorStop(1,"#38205c");
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,1080,1080);
+
+    ctx.fillStyle="#e5c36b";
+    ctx.font="bold 48px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("MMFK SELLER AI",540,75);
+
+    ctx.fillStyle="#ffffff";
+    ctx.font="bold 58px Arial";
+    ctx.fillText(name.slice(0,28),540,155);
+
+    const x=80,y=200,w=920,h=530;
+    const scale=Math.max(w/img.width,h/img.height);
+    const sw=w/scale,sh=h/scale;
+    const sx=(img.width-sw)/2;
+    const sy=(img.height-sh)/2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x,y,w,h,25);
+    ctx.clip();
+    ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);
+    ctx.restore();
+
+    ctx.fillStyle="#e5c36b";
+    ctx.font="bold 76px Arial";
+    ctx.fillText(price.slice(0,25),540,830);
+
+    ctx.fillStyle="#ffffff";
+    ctx.font="34px Arial";
+    ctx.fillText(benefit.slice(0,45),540,900);
+
+    ctx.fillStyle="#e5c36b";
+    ctx.font="bold 30px Arial";
+    ctx.fillText("CONTACTEZ-NOUS POUR COMMANDER",540,1000);
+
+    URL.revokeObjectURL(imageURL);
+    alert("Ton affiche est prête ! 🎉");
+  };
+
+  img.onerror=()=>{
+    URL.revokeObjectURL(imageURL);
+    alert("Impossible de charger cette photo.");
+  };
+
+  img.src=imageURL;
+}
+
+function downloadPoster(){
+  const canvas=document.getElementById("posterCanvas");
+
+  canvas.toBlob(blob=>{
+    if(!blob){
+      alert("Crée d'abord ton affiche.");
+      return;
+    }
+
+    const link=document.createElement("a");
+    link.download="MMFK-affiche.png";
+    link.href=URL.createObjectURL(blob);
+    link.click();
+
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  },"image/png");
+}
+
+async function sharePoster(){
+  const canvas=document.getElementById("posterCanvas");
+
+  canvas.toBlob(async blob=>{
+    if(!blob)return;
+
+    const file=new File([blob],"MMFK-affiche.png",{type:"image/png"});
+
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        await navigator.share({
+          files:[file],
+          title:"Mon affiche MMFK SELLER AI"
+        });
+      }catch(e){}
+    }else{
+      alert("Le partage direct n'est pas disponible. Télécharge ton affiche pour la partager.");
+    }
+  },"image/png");
+  }
+    
   let orders = JSON.parse(localStorage.getItem("mmfk_orders") || "[]");
 
 function saveOrders(){
