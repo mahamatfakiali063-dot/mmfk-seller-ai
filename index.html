@@ -121,7 +121,19 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <input id="shopOwner" placeholder="Nom du vendeur">
 <input id="shopWhatsApp" type="tel" placeholder="Numéro WhatsApp avec indicatif">
 <textarea id="shopDescription" placeholder="Présente ta boutique et tes produits"></textarea>
+<hr>
+<h3>📦 Ajouter un produit</h3>
 
+<input type="file" id="productImage" accept="image/*">
+<input id="productName" placeholder="Nom du produit">
+<input id="productPrice" type="number" placeholder="Prix en FCFA">
+<textarea id="productDescription" placeholder="Description du produit">
+
+</textarea>
+
+<button onclick="addProduct()">➕ Ajouter le produit</button>
+
+<div id="productList"></div>
 <button onclick="saveShop()">💾 Enregistrer ma boutique</button>
 
 <div id="shopResult" class="result">
