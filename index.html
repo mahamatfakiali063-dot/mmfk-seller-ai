@@ -493,6 +493,30 @@ function renderProducts(){
     const info = document.createElement("p");
     info.textContent = p.name + " · " + p.price + " FCFA\n" + p.description;
     card.appendChild(info);
+        const orderBtn = document.createElement("button");
+    orderBtn.textContent = "🟢 Commander sur WhatsApp";
+    orderBtn.onclick = () => {
+      const shop = JSON.parse(localStorage.getItem("mmfk_shop") || "null");
+
+      if(!shop || !shop.whatsapp){
+        alert("Ajoute d'abord ton numéro WhatsApp dans Ma boutique.");
+        return;
+      }
+
+      let phone = shop.whatsapp.replace(/\D/g, "");
+      if(phone.startsWith("00")) phone = phone.slice(2);
+      if(phone.length === 8) phone = "235" + phone;
+
+      const message = "Bonjour, je souhaite commander : " +
+        p.name + " au prix de " + p.price + " FCFA.";
+
+      window.open(
+        "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
+        "_blank"
+      );
+    };
+
+    card.appendChild(orderBtn);
 
     const btn = document.createElement("button");
     btn.textContent = "🗑️ Supprimer";
