@@ -472,6 +472,106 @@ renderOrders();
   alert("Boutique enregistrée !");
 }
 
+let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
+
+function renderProducts(){
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+
+  products.forEach((p, index) => {
+    const card = document.createElement("div");
+    card.className = "result";
+
+    if(p.image){
+      const img = document.createElement("img");
+      img.src = p.image;
+      img.style.width = "100%";
+      img.style.maxWidth = "200px";
+      card.appendChild(img);
+    }
+
+    const info = document.createElement("p");
+    info.textContent = p.name + " · " + p.price + " FCFA\n" + p.description;
+    card.appendChild(info);
+
+    const btn = document.createElement("button");
+    btn.textContent = "🗑️ Supprimer";
+    btn.onclick = () => {
+      products.splice(index, 1);
+      localStorage.setItem("mmfk_products", JSON.stringify(products));
+      renderProducts();
+    };
+
+    card.appendChild(btn);
+    list.appendChild(card);
+  });
+}
+
+function addProduct(){
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const description = document.getElementById("productDescription").value.trim();
+  const file = document.getElementById("productImage").files[0];
+
+  if(!name || price <= 0 || !file){
+    alert("Ajoute le nom, le prix et une photo du produit.");
+    return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    alert("Choisis une photo de moins de 5 Mo.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+    const img = new Image();
+
+    img.onload = function(){
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      products.push({
+        name,
+        price,
+        description,
+        image: canvas.toDataURL("image/jpeg", 0.7)
+      });
+
+      try{
+        localStorage.setItem("mmfk_products", JSON.stringify(products));
+      }catch(e){
+        products.pop();
+        alert("Mémoire du téléphone insuffisante. Essaie une photo plus petite.");
+        return;
+      }
+
+      renderProducts();
+
+      document.getElementById("productName").value = "";
+      document.getElementById("productPrice").value = "";
+      document.getElementById("productDescription").value = "";
+      document.getElementById("productImage").value = "";
+
+      alert("Produit ajouté avec succès !");
+    };
+
+    img.onerror = () => alert("Impossible de lire cette photo.");
+    img.src = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+renderProducts();
+  
 function loadShop(){
   const shop = JSON.parse(localStorage.getItem("mmfk_shop") || "null");
   if(!shop) return;
