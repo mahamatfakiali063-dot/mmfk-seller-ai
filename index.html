@@ -484,12 +484,14 @@ navigator.clipboard.writeText(t).then(()=>alert("Texte copié !")).catch(()=>ale
 }
 renderOrders();
   
- function saveShop(){
+ 
+async function saveShop(){
   const shop = {
     name: document.getElementById("shopName").value.trim(),
     owner: document.getElementById("shopOwner").value.trim(),
     whatsapp: document.getElementById("shopWhatsApp").value.trim(),
-    description: document.getElementById("shopDescription").value.trim()
+    description: document.getElementById("shopDescription").value.trim(),
+    products: products
   };
 
   if(!shop.name || !shop.whatsapp){
@@ -499,15 +501,59 @@ renderOrders();
 
   localStorage.setItem("mmfk_shop", JSON.stringify(shop));
 
-  document.getElementById("shopResult").textContent =
-    "🏪 " + shop.name +
-    "\n👤 " + shop.owner +
-    "\n📱 " + shop.whatsapp +
-    "\n\n" + shop.description +
-    "\n\n✅ Boutique enregistrée sur cet appareil !";
+  const endpoint = "https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop";
+  const publishableKey = "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp";
 
-  alert("Boutique enregistrée !");
+  const saved = JSON.parse(localStorage.getItem("mmfk_cloud_shop") || "null");
+  const action = saved ? "update" : "create";
+
+  const body = {
+    action,
+    shop
+  };
+
+  if(saved){
+    body.slug = saved.slug;
+    body.editToken = saved.editToken;
+  }
+
+  try{
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": publishableKey
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if(!response.ok){
+      throw new Error(data.error || "Erreur de publication.");
+    }
+
+    if(action === "create"){
+      localStorage.setItem("mmfk_cloud_shop", JSON.stringify({
+        slug: data.slug,
+        editToken: data.editToken
+      }));
+    }
+
+    document.getElementById("shopResult").textContent =
+      "🏪 " + shop.name +
+      "\n📱 " + shop.whatsapp +
+      "\n\n✅ Boutique enregistrée sur cet appareil et publiée dans la base en ligne !";
+
+    alert("Boutique enregistrée en ligne ! 🎉");
+
+  }catch(error){
+    document.getElementById("shopResult").textContent =
+      "Boutique enregistrée sur ton téléphone.\nPublication en ligne non réussie : " + error.message;
+    alert("La publication en ligne a échoué. Tes données locales sont conservées.");
+  }
 }
+  
 
 let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
 
