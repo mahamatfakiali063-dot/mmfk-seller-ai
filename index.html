@@ -510,32 +510,45 @@ renderOrders();
 
 let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
 
+
 function renderProducts(){
   const list = document.getElementById("productList");
   list.innerHTML = "";
 
   products.forEach((p, index) => {
     const card = document.createElement("div");
-    card.className = "result";
+    card.className = "product-card";
 
     if(p.image){
       const img = document.createElement("img");
       img.src = p.image;
-      img.style.width = "100%";
-      img.style.maxWidth = "200px";
+      img.className = "product-image";
       card.appendChild(img);
     }
 
-    const info = document.createElement("p");
-    info.textContent = p.name + " · " + p.price + " FCFA\n" + p.description;
-    card.appendChild(info);
-        const orderBtn = document.createElement("button");
+    const name = document.createElement("div");
+    name.className = "product-name";
+    name.textContent = p.name;
+    card.appendChild(name);
+
+    const price = document.createElement("div");
+    price.className = "product-price";
+    price.textContent = p.price + " FCFA";
+    card.appendChild(price);
+
+    const description = document.createElement("p");
+    description.textContent = p.description || "";
+    card.appendChild(description);
+
+    const orderBtn = document.createElement("button");
+    orderBtn.className = "order-button";
     orderBtn.textContent = "🟢 Commander sur WhatsApp";
+
     orderBtn.onclick = () => {
       const shop = JSON.parse(localStorage.getItem("mmfk_shop") || "null");
 
       if(!shop || !shop.whatsapp){
-        alert("Ajoute d'abord ton numéro WhatsApp dans Ma boutique.");
+        alert("Ajoute ton numéro WhatsApp dans Ma boutique.");
         return;
       }
 
@@ -554,18 +567,21 @@ function renderProducts(){
 
     card.appendChild(orderBtn);
 
-    const btn = document.createElement("button");
-    btn.textContent = "🗑️ Supprimer";
-    btn.onclick = () => {
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "🗑️ Supprimer";
+    deleteBtn.onclick = () => {
       products.splice(index, 1);
       localStorage.setItem("mmfk_products", JSON.stringify(products));
       renderProducts();
     };
 
-    card.appendChild(btn);
+    card.appendChild(deleteBtn);
     list.appendChild(card);
   });
 }
+  
+
+function addProduct()
 
 function addProduct(){
   const name = document.getElementById("productName").value.trim();
