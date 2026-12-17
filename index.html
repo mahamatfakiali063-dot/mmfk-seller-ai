@@ -681,6 +681,65 @@ function renderProducts(){
     };
 
     card.appendChild(editBtn);
+    
+    const photoBtn = document.createElement("button");
+    photoBtn.textContent = "📷 Changer la photo";
+
+    photoBtn.onclick = () => {
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+
+      fileInput.onchange = () => {
+        const file = fileInput.files[0];
+        if(!file) return;
+
+        if(file.size > 5 * 1024 * 1024){
+          alert("Choisis une photo de moins de 5 Mo.");
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          const img = new Image();
+
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            const oldImage = products[index].image;
+
+            products[index].image = canvas.toDataURL("image/jpeg", 0.7);
+
+            try{
+              localStorage.setItem("mmfk_products", JSON.stringify(products));
+              renderProducts();
+              alert("Photo remplacée avec succès ! 🎉");
+            }catch(error){
+              products[index].image = oldImage;
+              alert("Mémoire insuffisante. Essaie une photo plus petite.");
+            }
+          };
+
+          img.onerror = () => alert("Impossible de lire cette photo.");
+          img.src = reader.result;
+        };
+
+        reader.readAsDataURL(file);
+      };
+
+      fileInput.click();
+    };
+
+    card.appendChild(photoBtn);
+    
 
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "🗑️ Supprimer";
