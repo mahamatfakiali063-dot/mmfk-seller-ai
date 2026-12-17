@@ -759,6 +759,15 @@ function renderProducts(){
     card.appendChild(deleteBtn);
     list.appendChild(card);
   });
+    document.getElementById("totalProducts").textContent = products.length;
+
+  const totalValue = products.reduce(
+    (sum, product) => sum + Number(product.price || 0),
+    0
+  );
+
+  document.getElementById("catalogValue").textContent =
+    totalValue.toLocaleString("fr-FR") + " FCFA";
 }
   
 
