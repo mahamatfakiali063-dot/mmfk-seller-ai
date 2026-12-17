@@ -554,6 +554,38 @@ async function saveShop(){
     alert("La publication en ligne a échoué. Tes données locales sont conservées.");
   }
 }
+
+async function shareShop(){
+  const saved = JSON.parse(
+    localStorage.getItem("mmfk_cloud_shop") || "null"
+  );
+
+  if(!saved || !saved.slug){
+    alert("Enregistre d'abord ta boutique en ligne !");
+    return;
+  }
+
+  const link =
+    "https://mahamatfakiali063-dot.github.io/mmfk-seller-ai/shop.html?slug=" +
+    encodeURIComponent(saved.slug);
+
+  try{
+    if(navigator.share){
+      await navigator.share({
+        title: "Ma boutique MMFK SELLER AI",
+        text: "Découvre ma boutique en ligne !",
+        url: link
+      });
+    }else{
+      await navigator.clipboard.writeText(link);
+      alert("Lien de boutique copié ! 🎉");
+    }
+  }catch(error){
+    if(error.name !== "AbortError"){
+      alert("Impossible de partager le lien. Réessaie.");
+    }
+  }
+}
   
 
 let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
