@@ -487,6 +487,31 @@ orders.splice(index,1);
 saveOrders();
 };
 
+  let editBtn=document.createElement("button");
+editBtn.textContent="Modifier";
+editBtn.onclick=()=>{
+  let nouveauClient=prompt("Nom du client :",o.c);
+  if(nouveauClient===null)return;
+  let nouveauProduit=prompt("Produit commandé :",o.i);
+  if(nouveauProduit===null)return;
+  let nouveauMontant=prompt("Montant en FCFA :",o.a);
+  if(nouveauMontant===null)return;
+
+  let montant=Number(nouveauMontant);
+  if(!nouveauClient.trim()||!nouveauProduit.trim()||montant<=0){
+    alert("Vérifie les informations.");
+    return;
+  }
+
+  orders[index]={
+    c:nouveauClient.trim(),
+    i:nouveauProduit.trim(),
+    a:montant
+  };
+  saveOrders();
+};
+d.appendChild(editBtn);
+
 d.appendChild(btn);
 orderList.appendChild(d);
 });
