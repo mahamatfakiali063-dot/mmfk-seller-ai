@@ -591,6 +591,7 @@ async function shareShop(){
 let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
 
 
+
 function renderProducts(){
   const list = document.getElementById("productList");
   list.innerHTML = "";
@@ -647,9 +648,45 @@ function renderProducts(){
 
     card.appendChild(orderBtn);
 
+    const editBtn = document.createElement("button");
+    editBtn.textContent = "✏️ Modifier";
+    editBtn.onclick = () => {
+      const newName = prompt("Nouveau nom du produit :", p.name);
+      if(newName === null) return;
+
+      const newPrice = prompt("Nouveau prix en FCFA :", p.price);
+      if(newPrice === null) return;
+
+      const newDescription = prompt("Nouvelle description :", p.description || "");
+      if(newDescription === null) return;
+
+      const priceNumber = Number(newPrice);
+
+      if(!newName.trim() || !Number.isFinite(priceNumber) || priceNumber <= 0){
+        alert("Vérifie le nom et le prix du produit.");
+        return;
+      }
+
+      products[index] = {
+        ...p,
+        name: newName.trim(),
+        price: priceNumber,
+        description: newDescription.trim()
+      };
+
+      localStorage.setItem("mmfk_products", JSON.stringify(products));
+      renderProducts();
+
+      alert("Produit modifié avec succès ! 🎉");
+    };
+
+    card.appendChild(editBtn);
+
     const deleteBtn = document.createElement("button");
     deleteBtn.textContent = "🗑️ Supprimer";
     deleteBtn.onclick = () => {
+      if(!confirm("Veux-tu vraiment supprimer ce produit ?")) return;
+
       products.splice(index, 1);
       localStorage.setItem("mmfk_products", JSON.stringify(products));
       renderProducts();
