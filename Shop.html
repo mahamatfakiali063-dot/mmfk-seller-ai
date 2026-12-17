@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100b20">
+  <title>Boutique | MMFK SELLER AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #100b20;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 18px;
+      text-align: center;
+      background: #1b1230;
+      border-bottom: 1px solid #7545b5;
+    }
+
+    .brand {
+      color: #d8b45a;
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 950px;
+      margin: 25px auto;
+    }
+
+    .shop {
+      padding: 25px 18px;
+      text-align: center;
+      background: #211638;
+      border: 1px solid #7045a7;
+      border-radius: 18px;
+    }
+
+    h1 {
+      color: #f0ca72;
+      margin: 5px 0 12px;
+      font-size: 28px;
+      overflow-wrap: anywhere;
+    }
+
+    .description {
+      color: #d0c5df;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .owner {
+      color: #b9a5d2;
+      font-size: 14px;
+    }
+
+    h2 {
+      color: #e9c36d;
+      margin-top: 30px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .product {
+      background: #211638;
+      border: 1px solid #69419a;
+      border-radius: 16px;
+      padding: 13px;
+      overflow: hidden;
+    }
+
+    .product img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 11px;
+      background: #100b20;
+    }
+
+    .product h3 {
+      color: #e9c36d;
+      margin: 13px 0 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .price {
+      color: #fff;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    .product p {
+      color: #c9bdd8;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .whatsapp {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin-top: 13px;
+      text-align: center;
+      background: #16a765;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      border-radius: 10px;
+    }
+
+    .whatsapp:hover {
+      background: #128b55;
+    }
+
+    .message {
+      text-align: center;
+      padding: 25px 12px;
+      color: #d0c5df;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      color: #9888ac;
+      font-size: 12px;
+      padding: 30px 10px;
+    }
+
+    footer strong {
+      color: #d8b45a;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">MMFK SELLER AI</div>
+  </header>
+
+  <main class="container">
+
+    <section class="shop">
+      <h1 id="shopName">Chargement...</h1>
+      <div class="owner" id="owner"></div>
+      <p class="description" id="description"></p>
+    </section>
+
+    <h2>🛍️ Nos produits</h2>
+
+    <div id="products" class="products">
+      <div class="message">Chargement des produits...</div>
+    </div>
+
+  </main>
+
+  <footer>
+    Propulsé par <strong>MMFK SELLER AI</strong>
+  </footer>
+
+  <script>
+    const endpoint =
+      "https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop";
+
+    const publishableKey =
+      "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp";
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function showError(message) {
+      document.getElementById("shopName").textContent =
+        "Boutique indisponible";
+
+      document.getElementById("products").innerHTML =
+        '<div class="message">' + escapeHTML(message) + '</div>';
+    }
+
+    async function loadShop() {
+      const slug = new URLSearchParams(location.search).get("slug");
+
+      if (!slug || !/^[a-z0-9-]{3,60}$/.test(slug)) {
+        showError("Le lien de cette boutique est invalide.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          endpoint + "?slug=" + encodeURIComponent(slug),
+          {
+            method: "GET",
+            headers: {
+              "apikey": publishableKey
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.shop) {
+          throw new Error(data.error || "Boutique introuvable.");
+        }
+
+        const shop = data.shop;
+
+        document.title = shop.shop_name + " | MMFK SELLER AI";
+
+        document.getElementById("shopName").textContent =
+          shop.shop_name || "Ma boutique";
+
+        document.getElementById("owner").textContent =
+          shop.owner_name ? "Par " + shop.owner_name : "";
+
+        document.getElementById("description").textContent =
+          shop.description || "Bienvenue dans notre boutique !";
+
+        renderProducts(shop);
+
+      } catch (error) {
+        showError(error.message || "Une erreur est survenue.");
+      }
+    }
+
+    function renderProducts(shop) {
+      const container = document.getElementById("products");
+      const products = Array.isArray(shop.products)
+        ? shop.products
+        : [];
+
+      if (products.length === 0) {
+        container.innerHTML =
+          '<div class="message">Aucun produit disponible pour le moment.</div>';
+        return;
+      }
+
+      const phone = String(shop.whatsapp || "").replace(/\D/g, "");
+
+      container.innerHTML = products.map(product => {
+        const name = escapeHTML(product.name || "Produit");
+        const description = escapeHTML(product.description || "");
+        const price = Number(product.price);
+        const image = typeof product.image === "string"
+          ? product.image
+          : "";
+
+        const validImage = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
+
+        const imageHTML = validImage
+          ? '<img src="' + image + '" alt="' + name + '">'
+          : "";
+
+        const priceHTML = Number.isFinite(price) && price > 0
+          ? price.toLocaleString("fr-FR") + " FCFA"
+          : "Prix à demander";
+
+        const message = encodeURIComponent(
+          "Bonjour ! Je suis intéressé(e) par : " +
+          (product.name || "ce produit") +
+          ". Est-il disponible ?"
+        );
+
+        const orderButton = phone
+          ? '<a class="whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/' +
+            phone + '?text=' + message + '">Commander sur WhatsApp</a>'
+          : "";
+
+        return `
+          <article class="product">
+            ${imageHTML}
+            <h3>${name}</h3>
+            <div class="price">${priceHTML}</div>
+            <p>${description}</p>
+            ${orderButton}
+          </article>
+        `;
+      }).join("");
+    }
+
+    loadShop();
+  </script>
+
+</body>
+  </html>
+  
