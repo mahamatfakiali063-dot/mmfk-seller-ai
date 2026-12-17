@@ -235,38 +235,71 @@ document.getElementById(id).classList.add('active');
 }
 
 
-function generateAd(){
-  let p=document.getElementById("product").value.trim();
-  let v=document.getElementById("price").value.trim();
-  let b=document.getElementById("benefit").value.trim();
-  let n=document.getElementById("network").value;
 
-  if(!p||!v||!b){
-    alert("Remplis tous les champs.");
+function generateAd(){
+  const p = document.getElementById("product").value.trim();
+  const v = document.getElementById("price").value.trim();
+  const b = document.getElementById("benefit").value.trim();
+  const n = document.getElementById("network").value;
+
+  if(!p || !v){
+    alert("Entre le nom du produit et son prix.");
     return;
   }
 
-  let prix=Number(v.replace(/[^\d]/g,""));
-  let prixFormate=prix>0
-    ?prix.toLocaleString("fr-FR")+" FCFA"
-    :v;
+  const nom = p.toLowerCase();
+  let categorie = "Produit";
+  let accroche = "Un produit à découvrir";
 
-  let hashtags={
-    WhatsApp:"#WhatsApp #Vente #Promotion",
-    Facebook:"#Facebook #Business #Shopping",
-    TikTok:"#TikTok #Tendance #PourToi",
-    Instagram:"#Instagram #Mode #Shopping"
+  if(/chauss|basket|sneaker|sandale/.test(nom)){
+    categorie = "Chaussures";
+    accroche = "Du style et du confort pour accompagner vos pas";
+  } else if(/telephone|téléphone|smartphone|iphone|samsung|android/.test(nom)){
+    categorie = "Téléphone";
+    accroche = "La technologie au service de votre quotidien";
+  } else if(/habit|vetement|vêtement|robe|pantalon|chemise|t-shirt/.test(nom)){
+    categorie = "Vêtements";
+    accroche = "Affirmez votre style avec élégance";
+  } else if(/sac|sacoche|cartable/.test(nom)){
+    categorie = "Sacs";
+    accroche = "Alliez praticité et élégance";
+  } else if(/beaute|beauté|parfum|creme|crème|maquillage|cosmetique|cosmétique/.test(nom)){
+    categorie = "Beauté";
+    accroche = "Prenez soin de votre style au quotidien";
+  } else if(/montre|bracelet|bijou/.test(nom)){
+    categorie = "Accessoires";
+    accroche = "La touche qui fait la différence";
+  } else if(/ecouteur|écouteur|casque|chargeur|ordinateur/.test(nom)){
+    categorie = "Électronique";
+    accroche = "Des accessoires pratiques pour votre quotidien";
+  }
+
+  const montant = Number(v.replace(/[^\d]/g,""));
+  const prixFormate = montant > 0
+    ? montant.toLocaleString("fr-FR") + " FCFA"
+    : v;
+
+  const hashtags = {
+    WhatsApp: "#WhatsApp #Vente #Promotion",
+    Facebook: "#Facebook #Business #Shopping",
+    TikTok: "#TikTok #PourToi #Tendance",
+    Instagram: "#Instagram #Shopping #Mode"
   };
 
-  let texte="🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n"+
-    "✨ Découvrez "+p+" !\n\n"+
-    "💎 "+b+".\n\n"+
-    "💰 Prix : "+prixFormate+"\n\n"+
-    "📩 Intéressé(e) ? Contactez-nous dès maintenant pour commander !\n\n"+
+  const avantage = b || accroche;
+
+  const texte =
+    "🔥 OFFRE À NE PAS MANQUER ! 🔥\n\n" +
+    "✨ Découvrez " + p + " !\n\n" +
+    "📦 Catégorie : " + categorie + "\n\n" +
+    "💎 " + avantage + ".\n\n" +
+    "💰 Prix : " + prixFormate + "\n\n" +
+    "📩 Intéressé(e) ? Contactez-nous dès maintenant pour commander !\n\n" +
     (hashtags[n] || "#Vente #Business");
 
-  document.getElementById("adResult").textContent=texte;
+  document.getElementById("adResult").textContent = texte;
 }
+  
  
 
 async function makePoster(){
