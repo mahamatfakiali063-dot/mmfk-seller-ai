@@ -741,6 +741,34 @@ function renderProducts(){
     };
 
     card.appendChild(orderBtn);
+        const shareBtn = document.createElement("button");
+    shareBtn.textContent = "📤 Partager ce produit";
+
+    shareBtn.onclick = async () => {
+      const message = "🔥 Découvrez notre produit !\n\n" +
+        "📦 " + p.name + "\n" +
+        "💰 Prix : " + p.price + " FCFA\n" +
+        "📝 " + (p.description || "") + "\n\n" +
+        "Contactez-nous pour commander !";
+
+      try {
+        if(navigator.share){
+          await navigator.share({
+            title: p.name,
+            text: message
+          });
+        }else{
+          await navigator.clipboard.writeText(message);
+          alert("Texte du produit copié ! 🎉");
+        }
+      }catch(error){
+        if(error.name !== "AbortError"){
+          alert("Impossible de partager le produit.");
+        }
+      }
+    };
+
+    card.appendChild(shareBtn);
 
     const editBtn = document.createElement("button");
     editBtn.textContent = "✏️ Modifier";
