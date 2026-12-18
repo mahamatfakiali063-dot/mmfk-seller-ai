@@ -479,8 +479,25 @@ orders.forEach((o,index)=>{
 let d=document.createElement("div");
 d.className="result";
 d.textContent=o.c+" · "+o.i+" · "+o.a+" FCFA ";
+  if(!o.status)o.status="En attente";
 
-  d.textContent=o.c+" · "+o.i+" · "+o.a+" FCFA ";
+let status=document.createElement("select");
+
+["En attente","Confirmée","Livrée"].forEach(s=>{
+  let option=document.createElement("option");
+  option.value=s;
+  option.textContent=s;
+  status.appendChild(option);
+});
+
+status.value=o.status;
+
+status.onchange=()=>{
+  o.status=status.value;
+  saveOrders();
+};
+
+d.appendChild(status);
 
 let btn=document.createElement("button");
 btn.textContent="Supprimer";
