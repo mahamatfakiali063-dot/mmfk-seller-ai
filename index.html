@@ -543,6 +543,11 @@ orderList.appendChild(d);
 });
 
 totalOrders.textContent=orders.length;
+pendingOrders.textContent=orders.filter(o=>!o.status||o.status==="En attente").length;
+
+confirmedOrders.textContent=orders.filter(o=>o.status==="Confirmée").length;
+
+deliveredOrders.textContent=orders.filter(o=>o.status==="Livrée").length;
 
 totalSales.textContent=orders.reduce((s,o)=>s+o.a,0).toLocaleString("fr-FR")+" FCFA";
 
