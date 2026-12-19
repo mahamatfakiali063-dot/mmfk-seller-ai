@@ -318,49 +318,49 @@ function renderProducts(shop) {
   const phone = String(shop.whatsapp || "").replace(/\D/g, "");
 
   function displayProducts(list) {
-    if (list.length === 0) {
-      container.innerHTML =
-        '<div class="message">Aucun produit trouvé.</div>';
-      return;
-    }
-
-    container.innerHTML = list.map(product => {
-      const name = escapeHTML(product.name || "Produit");
-      const description = escapeHTML(product.description || "");
-      const price = Number(product.price);
-      const image = typeof product.image === "string"
-        ? product.image
-        : "";
-
-      const validImage = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
-
-
-      return `
-        <article class="product">
-          ${imageHTML}
-          <h3>${name}</h3>
-          <div class="price">${priceHTML}</div>
-          <p>${description}</p>
-          ${orderButton}
-        </article>
-      `;
-    }).join("");
+  if (list.length === 0) {
+    container.innerHTML =
+      '<div class="message">Aucun produit trouvé.</div>';
+    return;
   }
 
-  if (searchInput) {
-    searchInput.oninput = () => {
-      const query = searchInput.value.toLowerCase().trim();
+  container.innerHTML = list.map(product => {
+    const name = escapeHTML(product.name || "Produit");
+    const description = escapeHTML(product.description || "");
+    const price = Number(product.price);
+    const image = typeof product.image === "string"
+      ? product.image
+      : "";
 
-      const filtered = products.filter(product =>
-        (product.name || "").toLowerCase().includes(query)
-      );
+    const validImage = /^data:image\/(jpeg|jpg|png|webp|gif);base64,[a-z0-9+/=]+$/i.test(image);
 
-      displayProducts(filtered);
-    };
+    const imageHTML = validImage
+      ? '<img src="' + image + '" alt="' + name + '">'
+      : "";
+
+    const priceHTML = Number.isFinite(price) && price > 0
+      ? price.toLocaleString("fr-FR") + " FCFA"
+      : "Prix à demander";
+
+    const orderButton = phone
+      ? '<button type="button" class="whatsapp order-online">Commander sur WhatsApp</button>'
+      : "";
+
+    return `
+      <article class="product">
+        ${imageHTML}
+        <h3>${name}</h3>
+        <div class="price">${priceHTML}</div>
+        <p>${description}</p>
+        ${orderButton}
+      </article>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".order-online").forEach((button, index) => {
+    button.addEventListener("click", () => placeOrder(shop, list[index]));
+  });
   }
-
-  displayProducts(products);
-}
 
 
     loadShop();
