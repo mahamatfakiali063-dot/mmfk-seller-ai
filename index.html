@@ -555,7 +555,58 @@ totalClients.textContent=new Set(
 orders.map(o=>o.c.trim().toLowerCase())
 ).size;
 }
+async function syncOnlineOrders(){
+  const saved = JSON.parse(
+    localStorage.getItem("mmfk_cloud_shop") || "null"
+  );
 
+  if(!saved || !saved.slug || !saved.editToken) return;
+
+  const endpoint = "https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop";
+  const publishableKey = "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp";
+
+  try{
+    const response = await fetch(endpoint,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":publishableKey
+      },
+      body:JSON.stringify({
+        action:"list_orders",
+        slug:saved.slug,
+        editToken:saved.editToken
+      })
+    });
+
+    const data = await response.json();
+
+    if(!response.ok) throw new Error(data.error || "Erreur");
+
+    const onlineOrders = Array.isArray(data.orders) ? data.orders : [];
+    let changed = false;
+
+    onlineOrders.forEach(o=>{
+      if(orders.some(existing=>existing.remoteId===o.id)) return;
+
+      orders.push({
+        c:o.customer_name,
+        i:o.product_name,
+        a:Number(o.amount),
+        status:o.status || "En attente",
+        remoteId:o.id
+      });
+
+      changed = true;
+    });
+
+    if(changed) saveOrders();
+    else renderOrders();
+
+  }catch(error){
+    console.log("Synchronisation des commandes :",error.message);
+  }
+}
 function calculate(){
 let s=Number(sale.value),c=Number(cost.value),e=Number(expense.value||0);
 if(s<=0||c<0||e<0){alert("Entre des montants valides.");return}
