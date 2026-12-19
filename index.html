@@ -629,6 +629,7 @@ let t=document.getElementById(id).textContent;
 navigator.clipboard.writeText(t).then(()=>alert("Texte copié !")).catch(()=>alert("Copie non disponible."));
 }
 renderOrders();
+syncOnlineOrders();
   
  
 async function saveShop(){
