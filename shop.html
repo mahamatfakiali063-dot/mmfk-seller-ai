@@ -252,7 +252,52 @@
       }
     }
 
-    
+ 
+async function placeOrder(shop, product) {
+  const customerName = prompt("Quel est votre nom ?");
+  if (!customerName || !customerName.trim()) return;
+
+  const customerPhone = prompt("Votre numéro de téléphone (facultatif) :") || "";
+
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": publishableKey
+      },
+      body: JSON.stringify({
+        action: "create_order",
+        slug: new URLSearchParams(location.search).get("slug"),
+        customerName: customerName.trim(),
+        customerPhone,
+        productName: product.name
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || "Enregistrement impossible.");
+    }
+
+    const phone = String(shop.whatsapp || "").replace(/\D/g, "");
+    const message = encodeURIComponent(
+      "Bonjour ! Je viens de commander : " +
+      product.name + ". Merci de confirmer ma commande."
+    );
+
+    alert("Commande enregistrée avec succès !");
+
+    if (phone) {
+      location.href = "https://wa.me/" + phone + "?text=" + message;
+    }
+
+  } catch (error) {
+    alert(error.message || "Une erreur est survenue.");
+  }
+}
+   
 function renderProducts(shop) {
   const container = document.getElementById("products");
   const searchInput = document.getElementById("productSearch");
