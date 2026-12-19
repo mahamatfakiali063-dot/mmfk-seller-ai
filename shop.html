@@ -246,6 +246,17 @@
           shop.description || "Bienvenue dans notre boutique !";
 
         renderProducts(shop);
+              const searchInput = document.getElementById("productSearch");
+
+      searchInput.oninput = () => {
+        const query = searchInput.value.toLowerCase().trim();
+
+        const filtered = products.filter(p =>
+          (p.name || "").toLowerCase().includes(query)
+        );
+
+        displayProducts(filtered);
+      };
 
       } catch (error) {
         showError(error.message || "Une erreur est survenue.");
