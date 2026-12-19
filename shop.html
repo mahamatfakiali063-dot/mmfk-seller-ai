@@ -342,16 +342,9 @@ function renderProducts(shop) {
         ? price.toLocaleString("fr-FR") + " FCFA"
         : "Prix à demander";
 
-      const message = encodeURIComponent(
-        "Bonjour ! Je suis intéressé(e) par : " +
-        (product.name || "ce produit") +
-        ". Est-il disponible ?"
-      );
-
-      const orderButton = phone
-        ? '<a class="whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/' +
-          phone + '?text=' + message + '">Commander sur WhatsApp</a>'
-        : "";
+      container.querySelectorAll(".order-online").forEach((button, index) => {
+  button.addEventListener("click", () => placeOrder(shop, list[index]));
+});
 
       return `
         <article class="product">
