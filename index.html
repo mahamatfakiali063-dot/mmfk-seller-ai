@@ -499,9 +499,40 @@ let status=document.createElement("select");
 
 status.value=o.status;
 
-status.onchange=()=>{
+status.onchange=async()=>{
+  const previousStatus=o.status||"En attente";
   o.status=status.value;
   saveOrders();
+
+  if(!o.remoteId)return;
+
+  const saved=JSON.parse(localStorage.getItem("mmfk_cloud_shop")||"null");
+  if(!saved||!saved.slug||!saved.editToken)return;
+
+  try{
+    const response=await fetch("https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":"sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp"
+      },
+      body:JSON.stringify({
+        action:"update_order_status",
+        slug:saved.slug,
+        editToken:saved.editToken,
+        orderId:o.remoteId,
+        status:o.status
+      })
+    });
+
+    const data=await response.json();
+    if(!response.ok||!data.success)throw new Error("Erreur");
+
+  }catch(error){
+    o.status=previousStatus;
+    saveOrders();
+    alert("La synchronisation a échoué. Réessaie.");
+  }
 };
 
 d.appendChild(status);
