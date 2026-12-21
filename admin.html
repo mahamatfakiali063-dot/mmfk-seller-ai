@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090f">
+<title>MMFK ADMIN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:#09090f;color:#f5f3ff;font-family:Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:30px auto}
+.brand{color:#c5a3ff;font-weight:bold;letter-spacing:3px;font-size:13px}
+.panel{background:#15141d;border:1px solid #393044;border-radius:18px;padding:22px;margin-top:20px}
+h1{font-size:28px}
+p{color:#aaa5b8;line-height:1.5}
+label{display:block;margin:20px 0 8px}
+input{width:100%;padding:15px;border:1px solid #51465f;border-radius:11px;background:#0d0c13;color:white;font-size:16px}
+button{border:0;border-radius:11px;padding:14px 18px;background:#a78bfa;color:#10091c;font-weight:bold;font-size:15px;margin-top:14px;width:100%}
+.error{color:#ff8b9b}
+.muted{font-size:12px;color:#aaa5b8}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:#0e0d14;border:1px solid #332a40;border-radius:13px;padding:17px}
+.stat strong{display:block;font-size:29px;color:#d8b4fe;margin-top:8px}
+.stat span{color:#aaa5b8;font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top button{width:auto;margin:0}
+.hidden{display:none}
+.list{padding:12px 0;border-bottom:1px solid #332a40}
+.list b{display:block}
+.list small{color:#aaa5b8}
+@media(min-width:600px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">MMFK SELLER AI</div>
+
+<section id="login" class="panel">
+<h1>MMFK ADMIN 🔐</h1>
+<p>Espace privé de suivi de l'activité.</p>
+<form id="loginForm">
+<label for="password">Code secret administrateur</label>
+<input id="password" type="password" minlength="12" autocomplete="current-password" required placeholder="Ton code secret">
+<button type="submit">Se connecter</button>
+</form>
+<p id="loginError" class="error"></p>
+<p class="muted">Ne partage jamais ton code secret.</p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="top">
+<div>
+<div class="brand">TABLEAU DE BORD</div>
+<h1>Activité MMFK</h1>
+</div>
+<button id="logout" type="button">Déconnexion</button>
+</div>
+
+<p>Visiteurs actifs : visiteurs vus durant les 5 dernières minutes.</p>
+
+<div class="stats">
+<div class="stat"><span>Visiteurs uniques</span><strong id="visitors">—</strong></div>
+<div class="stat"><span>Actifs maintenant</span><strong id="active">—</strong></div>
+<div class="stat"><span>Visites totales</span><strong id="visits">—</strong></div>
+<div class="stat"><span>Boutiques</span><strong id="shops">—</strong></div>
+<div class="stat"><span>Produits</span><strong id="products">—</strong></div>
+<div class="stat"><span>Commandes</span><strong id="orders">—</strong></div>
+</div>
+
+<div class="panel">
+<div class="top">
+<h2>Dernières boutiques</h2>
+<button id="refresh" type="button">Actualiser</button>
+</div>
+<div id="recent"><p class="muted">Chargement…</p></div>
+<p id="dashError" class="error"></p>
+</div>
+<p class="muted">Statistiques agrégées. Aucun nom ni numéro de visiteur affiché.</p>
+</section>
+</main>
+
+<script>
+const API="https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop";
+let adminToken=sessionStorage.getItem("mmfk_admin_session")||"";
+const el=id=>document.getElementById(id);
+
+async function callApi(payload){
+ const response=await fetch(API,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+ const data=await response.json().catch(()=>({error:"Réponse serveur invalide."}));
+ if(!response.ok)throw new Error(data.error||"Une erreur est survenue.");
+ return data;
+}
+
+function showDashboard(){
+ el("login").classList.add("hidden");
+ el("dashboard").classList.remove("hidden");
+ loadMetrics();
+}
+
+function showLogin(){
+ el("dashboard").classList.add("hidden");
+ el("login").classList.remove("hidden");
+}
+
+el("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ el("loginError").textContent="";
+ try{
+  const data=await callApi({
+   action:"admin_login",
+   password:el("password").value
+  });
+  adminToken=data.token;
+  sessionStorage.setItem("mmfk_admin_session",adminToken);
+  el("password").value="";
+  showDashboard();
+ }catch(err){
+  el("loginError").textContent=err.message;
+ }
+});
+
+async function loadMetrics(){
+ el("dashError").textContent="";
+ try{
+  const d=await callApi({
+   action:"admin_metrics",
+   token:adminToken
+  });
+
+  const values=[
+   ["visitors",d.visitors],
+   ["active",d.activeVisitors],
+   ["visits",d.totalVisits],
+   ["shops",d.shops],
+   ["products",d.products],
+   ["orders",d.orders]
+  ];
+
+  values.forEach(([id,value])=>{
+   el(id).textContent=Number(value||0).toLocaleString("fr-FR");
+  });
+
+  el("recent").innerHTML="";
+
+  if(!d.recentShops||!d.recentShops.length){
+   el("recent").textContent="Aucune boutique pour le moment.";
+  }else{
+   d.recentShops.forEach(shop=>{
+    const item=document.createElement("div");
+    item.className="list";
+
+    const name=document.createElement("b");
+    name.textContent=shop.name||"Boutique sans nom";
+
+    const date=document.createElement("small");
+    date.textContent=new Date(shop.created_at).toLocaleString("fr-FR");
+
+    item.append(name,date);
+    el("recent").append(item);
+   });
+  }
+ }catch(err){
+  el("dashError").textContent=err.message;
+  if(/session|administrateur/i.test(err.message)){
+   sessionStorage.removeItem("mmfk_admin_session");
+   adminToken="";
+   showLogin();
+  }
+ }
+}
+
+el("refresh").addEventListener("click",loadMetrics);
+
+el("logout").addEventListener("click",()=>{
+ sessionStorage.removeItem("mmfk_admin_session");
+ adminToken="";
+ showLogin();
+});
+
+if(adminToken)showDashboard();
+</script>
+</body>
+</html>
