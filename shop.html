@@ -367,6 +367,31 @@ function renderProducts(shop) {
 
 
     loadShop();
+    // MMFK SELLER AI - Suivi des visiteurs
+(function trackMMFKVisitor() {
+  try {
+    let visitorId = localStorage.getItem("mmfk_visitor_id");
+
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem("mmfk_visitor_id", visitorId);
+    }
+
+    fetch("https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp"
+      },
+      body: JSON.stringify({
+        action: "track_visit",
+        visitorId: visitorId
+      })
+    }).catch(() => {});
+  } catch (error) {
+    console.log("Suivi visite indisponible.");
+  }
+})();
   </script>
 
 </body>
