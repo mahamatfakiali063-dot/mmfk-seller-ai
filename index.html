@@ -580,7 +580,7 @@ confirmedOrders.textContent=orders.filter(o=>o.status==="Confirmée").length;
 
 deliveredOrders.textContent=orders.filter(o=>o.status==="Livrée").length;
 
-totalSales.textContent=orders.reduce((s,o)=>s+o.a,0).toLocaleString("fr-FR")+" FCFA";
+totalSales.textContent=orders.filter(o=>o.status==="Livrée").reduce((s,o)=>s+o.a,0).toLocaleString("fr-FR")+" FCFA";
 
 totalClients.textContent=new Set(
 orders.map(o=>o.c.trim().toLowerCase())
