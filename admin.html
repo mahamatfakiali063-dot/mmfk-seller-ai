@@ -170,35 +170,38 @@ async function loadMetrics(){
     el("recent").append(item);
    });
   }
-    const ordersList = el("ordersList");
-  ordersList.innerHTML = "";
+        const ordersList = el("ordersList");
+    ordersList.innerHTML = "";
 
-  if (!d.recentOrders || !d.recentOrders.length) {
-    ordersList.textContent = "Aucune commande pour le moment.";
-  } else {
-    d.recentOrders.forEach(order => {
-      const item = document.createElement("div");
-      item.className = "list";
+    if (!d.recentOrders || !d.recentOrders.length) {
+      ordersList.textContent = "Aucune commande pour le moment.";
+    } else {
+      d.recentOrders.forEach(order => {
+        const item = document.createElement("div");
+        item.className = "list";
 
-      const client = document.createElement("b");
-client.textContent = "Client : " + (order.customer_name || "Non renseigné");
+        const client = document.createElement("b");
+        client.textContent = "Client : " + (order.customer_name || "Non renseigné");
 
-const phone = document.createElement("p");
-phone.textContent = "Téléphone : " + (order.customer_phone || "Non renseigné");
+        const phone = document.createElement("p");
+        phone.textContent = "Téléphone : " + (order.customer_phone || "Non renseigné");
 
-const product = document.createElement("p");
-product.textContent = "Produit : " + (order.product_name || "Non renseigné");
+        const product = document.createElement("p");
+        product.textContent = "Produit : " + (order.product_name || "Non renseigné");
 
-const amount = document.createElement("p");
-amount.textContent = "Montant : " + Number(order.amount || 0).toLocaleString("fr-FR") + " FCFA";
+        const amount = document.createElement("p");
+        amount.textContent = "Montant : " + Number(order.amount || 0).toLocaleString("fr-FR") + " FCFA";
 
-const status = document.createElement("p");
-status.textContent = "Statut : " + (order.status || "En attente");
+        const status = document.createElement("p");
+        status.textContent = "Statut : " + (order.status || "En attente");
 
-const date = document.createElement("small");
-date.textContent = new Date(order.created_at).toLocaleString("fr-FR");
+        const date = document.createElement("small");
+        date.textContent = new Date(order.created_at).toLocaleString("fr-FR");
 
-item.append(client, phone, product, amount, status, date);
+        item.append(client, phone, product, amount, status, date);
+        ordersList.append(item);
+      });
+    }
  }catch(err){
   el("dashError").textContent=err.message;
   if(/session|administrateur/i.test(err.message)){
