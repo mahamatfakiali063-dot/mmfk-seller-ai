@@ -181,7 +181,8 @@ async function loadMetrics(){
       item.className = "list";
 
       const client = document.createElement("b");
-      client.textContent = "Client : " + (order.customer_name || "Non renseigné");
+      const phone = document.createElement("p");
+phone.textContent = "Téléphone : " + (order.customer_phone || "Non renseigné");
      const phone = document.createElement("p");
 phone.textContent = "Téléphone : " + (order.customer_phone || "Non renseigné");
 
