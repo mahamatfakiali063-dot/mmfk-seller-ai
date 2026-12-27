@@ -1111,6 +1111,8 @@ if(document.getElementById("productStock").value.trim() === "" || !Number.isInte
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
       products.push({
+        id: crypto.randomUUID(),
+stock: stock,
         name,
         price,
         description,
