@@ -560,7 +560,8 @@ editBtn.onclick=()=>{
     return;
   }
 
-  orders[index]={
+    orders[index]={
+    ...orders[index],
     c:nouveauClient.trim(),
     i:nouveauProduit.trim(),
     a:montant
