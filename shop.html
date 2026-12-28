@@ -332,6 +332,19 @@ function renderProducts(shop) {
       const priceHTML = Number.isFinite(price) && price > 0
         ? price.toLocaleString("fr-FR") + " FCFA"
         : "Prix à demander";
+      const stock = Number(product.stock);
+const hasStock = product.stock !== undefined &&
+  product.stock !== null &&
+  product.stock !== "" &&
+  Number.isInteger(stock) && stock >= 0;
+
+const stockHTML = !hasStock
+  ? "<p>📦 Stock à renseigner</p>"
+  : stock === 0
+    ? "<p>⛔ Épuisé</p>"
+    : stock <= 3
+      ? "<p>⚠️ Stock faible : " + stock + " restant(s)</p>"
+      : "<p>📦 Disponible : " + stock + "</p>";
 
       const orderButton = phone
         ? '<button type="button" class="whatsapp order-online">Commander sur WhatsApp</button>'
