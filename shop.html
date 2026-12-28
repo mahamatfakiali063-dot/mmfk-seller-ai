@@ -346,7 +346,7 @@ const stockHTML = !hasStock
       ? "<p>⚠️ Stock faible : " + stock + " restant(s)</p>"
       : "<p>📦 Disponible : " + stock + "</p>";
 
-      const orderButton = phone
+      const orderButton = phone && hasStock && stock > 0
         ? '<button type="button" class="whatsapp order-online">Commander sur WhatsApp</button>'
         : "";
 
