@@ -271,7 +271,8 @@ async function placeOrder(shop, product) {
         slug: new URLSearchParams(location.search).get("slug"),
         customerName: customerName.trim(),
         customerPhone,
-        productName: product.name
+        productName: product.name,
+productId: product.id
       })
     });
 
