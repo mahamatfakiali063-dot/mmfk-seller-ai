@@ -864,6 +864,17 @@ function renderProducts(){
     const description = document.createElement("p");
     description.textContent = p.description || "";
     card.appendChild(description);
+    const stockInfo = document.createElement("p");
+if (p.stock === undefined || p.stock === null) {
+  stockInfo.textContent = "📦 Stock à renseigner";
+} else if (p.stock === 0) {
+  stockInfo.textContent = "⛔ Rupture de stock";
+} else if (p.stock <= 3) {
+  stockInfo.textContent = "⚠️ Stock faible : " + p.stock + " restant(s)";
+} else {
+  stockInfo.textContent = "📦 Stock disponible : " + p.stock;
+}
+card.appendChild(stockInfo);
 
     const orderBtn = document.createElement("button");
     orderBtn.className = "order-button";
