@@ -897,6 +897,10 @@ card.appendChild(stockBtn);
     orderBtn.textContent = "🟢 Commander sur WhatsApp";
 
     orderBtn.onclick = () => {
+      if (p.stock === undefined || p.stock === null || p.stock === "" || Number(p.stock) <= 0) {
+  alert("Désolé, ce produit est indisponible.");
+  return;
+      }
       const shop = JSON.parse(localStorage.getItem("mmfk_shop") || "null");
 
       if(!shop || !shop.whatsapp){
