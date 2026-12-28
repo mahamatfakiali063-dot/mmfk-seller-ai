@@ -833,6 +833,18 @@ async function shareShop(){
   
 
 let products = JSON.parse(localStorage.getItem("mmfk_products") || "[]");
+  let productsNeedSave = false;
+
+products.forEach(p => {
+  if (!p.id) {
+    p.id = crypto.randomUUID();
+    productsNeedSave = true;
+  }
+});
+
+if (productsNeedSave) {
+  localStorage.setItem("mmfk_products", JSON.stringify(products));
+}
 
 
 
