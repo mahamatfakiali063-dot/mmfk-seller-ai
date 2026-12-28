@@ -875,6 +875,22 @@ if (p.stock === undefined || p.stock === null) {
   stockInfo.textContent = "📦 Stock disponible : " + p.stock;
 }
 card.appendChild(stockInfo);
+    const stockBtn = document.createElement("button");
+stockBtn.textContent = "📦 Modifier le stock";
+stockBtn.onclick = () => {
+  const value = prompt("Quantité réelle en stock :", p.stock ?? "");
+  if (value === null) return;
+
+  if (value.trim() === "" || !Number.isInteger(Number(value)) || Number(value) < 0) {
+    alert("Entre un nombre entier supérieur ou égal à 0.");
+    return;
+  }
+
+  products[index] = {...p, stock: Number(value)};
+  localStorage.setItem("mmfk_products", JSON.stringify(products));
+  renderProducts();
+};
+card.appendChild(stockBtn);
 
     const orderBtn = document.createElement("button");
     orderBtn.className = "order-button";
