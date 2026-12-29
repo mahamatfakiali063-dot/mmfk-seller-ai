@@ -584,6 +584,18 @@ status.onchange=async()=>{
 
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error("Erreur");
+    if(Array.isArray(data.products)){
+  products=data.products;
+  localStorage.setItem("mmfk_products",JSON.stringify(products));
+
+  const localShop=JSON.parse(localStorage.getItem("mmfk_shop")||"null");
+  if(localShop){
+    localShop.products=products;
+    localStorage.setItem("mmfk_shop",JSON.stringify(localShop));
+  }
+
+  renderProducts();
+    }
 
   }catch(error){
     o.status=previousStatus;
