@@ -609,13 +609,24 @@ d.appendChild(status);
 let btn=document.createElement("button");
 btn.textContent="Supprimer";
 btn.onclick=()=>{
-orders.splice(index,1);
-saveOrders();
+  if(o.remoteId){
+    alert("Cette commande vient de ta boutique en ligne. Change plutôt son statut en Annulée pour conserver la synchronisation.");
+    return;
+  }
+
+  if(!confirm("Supprimer cette commande ?"))return;
+  orders.splice(index,1);
+  saveOrders();
 };
 
-  let editBtn=document.createElement("button");
+let editBtn=document.createElement("button");
 editBtn.textContent="Modifier";
 editBtn.onclick=()=>{
+  if(o.remoteId){
+    alert("La modification des commandes en ligne n'est pas encore disponible. Pour éviter une désynchronisation, conserve les informations originales.");
+    return;
+  }
+
   let nouveauClient=prompt("Nom du client :",o.c);
   if(nouveauClient===null)return;
   let nouveauProduit=prompt("Produit commandé :",o.i);
@@ -629,7 +640,7 @@ editBtn.onclick=()=>{
     return;
   }
 
-    orders[index]={
+  orders[index]={
     ...orders[index],
     c:nouveauClient.trim(),
     i:nouveauProduit.trim(),
@@ -637,6 +648,9 @@ editBtn.onclick=()=>{
   };
   saveOrders();
 };
+d.appendChild(editBtn);
+
+d.appendChild(btn);
 d.appendChild(editBtn);
 
 d.appendChild(btn);
