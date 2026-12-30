@@ -356,12 +356,12 @@ const hasStock = product.stock !== undefined &&
   Number.isInteger(stock) && stock >= 0;
 
 const stockHTML = !hasStock
-  ? "<p>📦 Stock à renseigner</p>"
+  ? '<p style="color:#b9a5d2;font-weight:bold;">📦 Stock à renseigner</p>'
   : stock === 0
-    ? "<p>⛔ Épuisé</p>"
+    ? '<p style="color:#ff6b6b;font-weight:bold;">⛔ Épuisé</p>'
     : stock <= 3
-      ? "<p>⚠️ Stock faible : " + stock + " restant(s)</p>"
-      : "<p>📦 Disponible : " + stock + "</p>";
+      ? '<p style="color:#ffbd59;font-weight:bold;">⚠️ Stock faible : ' + stock + ' restant(s)</p>'
+      : '<p style="color:#16d98a;font-weight:bold;">✅ Disponible : ' + stock + '</p>';
 
       const orderButton = phone && hasStock && stock > 0
         ? '<button type="button" class="whatsapp order-online">Commander sur WhatsApp</button>'
