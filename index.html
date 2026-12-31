@@ -707,7 +707,8 @@ status.onchange=async()=>{
       method:"POST",
       headers:{
         "Content-Type":"application/json",
-        "apikey":"sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp"
+        "apikey":"sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp",
+...(await sellerBearerHeaders())
       },
       body:JSON.stringify({
         action:"update_order_status",
