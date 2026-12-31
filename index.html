@@ -112,6 +112,24 @@ footer{text-align:center;color:#888;padding:25px;font-size:12px}
 <button onclick="show('reply')">Réponses clients</button>
   <button onclick="show('sellerAccount')">👤 Compte vendeur</button>
 </nav>
+  <section id="sellerAccount">
+  <div class="card">
+    <h2>👤 Espace vendeur</h2>
+    <p>Crée ton compte ou connecte-toi pour accéder à ton espace professionnel.</p>
+
+    <div id="sellerAuthStatus" class="result">
+      Vérification de ta session...
+    </div>
+
+    <input id="sellerDisplayName" placeholder="Ton nom">
+    <input id="sellerEmail" type="email" placeholder="Ton adresse e-mail">
+    <input id="sellerPassword" type="password" placeholder="Mot de passe">
+
+    <button onclick="sellerSignUp()">Créer mon compte</button>
+    <button onclick="sellerSignIn()">Me connecter</button>
+    <button onclick="sellerSignOut()">Me déconnecter</button>
+  </div>
+  </section>
 <main>
 
 <section id="home" class="active">
