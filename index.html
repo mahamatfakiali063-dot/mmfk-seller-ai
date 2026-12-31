@@ -316,7 +316,83 @@ function show(id){
 document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 }
+const mmfkAuth = window.supabase.createClient(
+  "https://djfqbqvqesiwqggntuaa.supabase.co",
+  "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp"
+);
 
+function sellerStatus(message){
+  document.getElementById("sellerAuthStatus").textContent = message;
+}
+
+async function sellerSignUp(){
+  const name = document.getElementById("sellerDisplayName").value.trim();
+  const email = document.getElementById("sellerEmail").value.trim();
+  const password = document.getElementById("sellerPassword").value;
+
+  if(!name || !email || password.length < 6){
+    sellerStatus("Remplis les champs. Le mot de passe doit avoir au moins 6 caractères.");
+    return;
+  }
+
+  const {data,error} = await mmfkAuth.auth.signUp({
+    email,
+    password,
+    options:{data:{display_name:name}}
+  });
+
+  if(error){
+    sellerStatus("Erreur : " + error.message);
+    return;
+  }
+
+  sellerStatus(data.session
+    ? "Compte créé et connecté !"
+    : "Compte créé ! Vérifie ton e-mail pour confirmer ton inscription."
+  );
+}
+
+async function sellerSignIn(){
+  const email = document.getElementById("sellerEmail").value.trim();
+  const password = document.getElementById("sellerPassword").value;
+
+  const {data,error} = await mmfkAuth.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    sellerStatus("Erreur : " + error.message);
+    return;
+  }
+
+  sellerStatus("Connecté : " + data.user.email);
+}
+
+async function sellerSignOut(){
+  const {error} = await mmfkAuth.auth.signOut();
+
+  sellerStatus(error
+    ? "Erreur : " + error.message
+    : "Tu es déconnecté."
+  );
+}
+
+mmfkAuth.auth.getSession().then(({data})=>{
+  sellerStatus(data.session
+    ? "Connecté : " + data.session.user.email
+    : "Aucun compte connecté."
+  );
+});
+
+mmfkAuth.auth.onAuthStateChange((event,session)=>{
+  if(event === "SIGNED_IN" && session){
+    sellerStatus("Connecté : " + session.user.email);
+  }
+  if(event === "SIGNED_OUT"){
+    sellerStatus("Tu es déconnecté.");
+  }
+});
 
 
 function generateAd(){
