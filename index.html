@@ -929,7 +929,8 @@ async function saveShop(){
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": publishableKey
+        "apikey": publishableKey,
+...(await sellerBearerHeaders())
       },
       body: JSON.stringify(body)
     });
