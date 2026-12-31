@@ -324,6 +324,38 @@ const mmfkAuth = window.supabase.createClient(
 function sellerStatus(message){
   document.getElementById("sellerAuthStatus").textContent = message;
 }
+  async function claimSellerShop(session){
+  const saved = JSON.parse(localStorage.getItem("mmfk_cloud_shop") || "null");
+
+  if(!saved || !saved.slug || !saved.editToken){
+    sellerStatus("Aucune boutique enregistrée sur cet appareil.");
+    return;
+  }
+
+  try{
+    const response = await fetch("https://djfqbqvqesiwqggntuaa.supabase.co/functions/v1/seller-shop", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp",
+        "Authorization": "Bearer " + session.access_token
+      },
+      body: JSON.stringify({
+        action: "claim_shop",
+        slug: saved.slug,
+        editToken: saved.editToken
+      })
+    });
+
+    const result = await response.json();
+
+    sellerStatus(response.ok
+      ? "✅ Boutique associée à ton compte vendeur !"
+      : "Association impossible : " + (result.error || "Réessaie."));
+  }catch(error){
+    sellerStatus("Connexion impossible. Réessaie.");
+  }
+  }
 
 async function sellerSignUp(){
   const name = document.getElementById("sellerDisplayName").value.trim();
