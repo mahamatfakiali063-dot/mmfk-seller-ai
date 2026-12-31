@@ -320,6 +320,12 @@ const mmfkAuth = window.supabase.createClient(
   "https://djfqbqvqesiwqggntuaa.supabase.co",
   "sb_publishable_qDC7Jm5TQf-42CS01dem_w_wNE5uOOp"
 );
+  async function sellerBearerHeaders(){
+  const {data} = await mmfkAuth.auth.getSession();
+  return data.session
+    ? { "Authorization": "Bearer " + data.session.access_token }
+    : {};
+  }
 
 function sellerStatus(message){
   document.getElementById("sellerAuthStatus").textContent = message;
