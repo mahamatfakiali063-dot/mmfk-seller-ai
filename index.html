@@ -399,6 +399,7 @@ async function sellerSignIn(){
   }
 
   sellerStatus("Connecté : " + data.user.email);
+  if(data.session) await claimSellerShop(data.session);
 }
 
 async function sellerSignOut(){
