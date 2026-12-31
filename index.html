@@ -416,6 +416,8 @@ mmfkAuth.auth.getSession().then(({data})=>{
     ? "Connecté : " + data.session.user.email
     : "Aucun compte connecté."
   );
+
+  if(data.session) claimSellerShop(data.session);
 });
 
 mmfkAuth.auth.onAuthStateChange((event,session)=>{
