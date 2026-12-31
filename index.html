@@ -820,7 +820,8 @@ async function syncOnlineOrders(){
       method:"POST",
       headers:{
         "Content-Type":"application/json",
-        "apikey":publishableKey
+        "apikey":publishableKey,
+...(await sellerBearerHeaders())
       },
       body:JSON.stringify({
         action:"list_orders",
